@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #1A1000 0%, #3D2800 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Yu Gothic', 'MS Gothic', 'Noto Sans CJK JP', serif;
+      color: #FFD700;
+      user-select: none;
+      overflow: hidden;
+    }
+    .kanji {
+      font-size: 90px;
+      font-weight: bold;
+      background: linear-gradient(180deg, #FFE066 0%, #CC9900 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    .title {
+      font-size: 18px;
+      margin-top: 14px;
+      letter-spacing: 6px;
+      opacity: 0.85;
+      font-family: sans-serif;
+      font-weight: 300;
+    }
+    .bar-wrap {
+      margin-top: 28px;
+      width: 120px;
+      height: 2px;
+      background: rgba(255,215,0,0.15);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .bar {
+      height: 100%;
+      background: linear-gradient(90deg, #FFE066, #CC9900);
+      border-radius: 2px;
+      animation: slide 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.75; transform: scale(0.96); }
+    }
+    @keyframes slide {
+      0%   { width: 0%;   margin-left: 0%; }
+      50%  { width: 60%;  margin-left: 20%; }
+      100% { width: 0%;   margin-left: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="kanji">金</div>
+  <div class="title">KINTAKU</div>
+  <div class="bar-wrap"><div class="bar"></div></div>
+</body>
+</html>

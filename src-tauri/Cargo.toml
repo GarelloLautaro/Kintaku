@@ -1,0 +1,24 @@
+[package]
+name = "kintaku"
+version = "0.0.0"
+description = "Kintaku — PDF to EPUB converter"
+authors = []
+edition = "2021"
+
+[lib]
+name = "kintaku_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.1", features = [] }
+
+[dependencies]
+tauri = { version = "2.11", features = [] }
+tauri-plugin-fs = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", features = ["json"] }
+lettre = { version = "0.11", default-features = false, features = ["smtp-transport", "native-tls", "builder"] }
+base64 = "0.22"

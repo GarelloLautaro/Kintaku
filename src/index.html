@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kintaku</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo-row" data-tauri-drag-region>
+      <div class="logo-icon">金</div>
+      <div data-tauri-drag-region>
+        <h1>Kintaku</h1>
+      </div>
+      <div class="logo-spacer" data-tauri-drag-region></div>
+      <button class="header-btn header-btn--drag" id="drag-btn" title="Mantené presionado para mover la ventana">⠿</button>
+      <button class="header-btn" id="reload-btn" title="Recargar app" onclick="location.reload()">↺</button>
+      <button class="header-btn" id="settings-btn" title="Configuración">⚙</button>
+      <button class="header-btn header-btn--close" id="close-btn" title="Cerrar">✕</button>
+    </div>
+    <p class="tagline-jp">金継ぎ — 文書 を EPUB へ</p>
+    <p class="subtitle">Conversor de documentos · Potenciado con IA · Para Kindle y lectores EPUB</p>
+  </header>
+
+  <div class="drop-zone" id="drop-zone">
+    <input type="file" id="file-input" accept=".pdf,.docx,.txt,.md,.cbz,.epub" multiple>
+    <span class="drop-icon">📂</span>
+    <div class="drop-title">Arrastrá tus archivos acá</div>
+    <div class="drop-sub">PDF · Word (DOCX) · Texto · Markdown · Cómic (CBZ) · EPUB</div>
+  </div>
+
+  <div id="file-list"></div>
+
+  <div class="options-grid">
+    <label class="option-card selected" id="mode-text-card">
+      <input type="radio" name="mode" value="text" checked>
+      <div class="option-dot"></div>
+      <div>
+        <div class="option-label">📝 Texto / Libro</div>
+        <div class="option-desc">IA reorganiza capítulos, párrafos y títulos</div>
+      </div>
+    </label>
+    <label class="option-card" id="mode-comic-card">
+      <input type="radio" name="mode" value="comic">
+      <div class="option-dot"></div>
+      <div>
+        <div class="option-label">🎨 Cómic / Manga</div>
+        <div class="option-desc">Preserva páginas como imágenes en orden</div>
+      </div>
+    </label>
+  </div>
+
+
+  <div class="metadata-section">
+    <div class="metadata-row">
+      <div class="metadata-field">
+        <label class="metadata-label" for="meta-title">Título</label>
+        <input class="metadata-input" id="meta-title" type="text" placeholder="Se tomará del nombre del archivo">
+      </div>
+      <div class="metadata-field">
+        <label class="metadata-label" for="meta-author">Autor</label>
+        <input class="metadata-input" id="meta-author" type="text" placeholder="Autor desconocido">
+      </div>
+    </div>
+
+    <!-- Portada -->
+    <div class="cover-row" id="cover-row">
+      <div class="cover-drop" id="cover-drop">
+        <input type="file" id="cover-input" accept="image/jpeg,image/png">
+        <span class="cover-drop-icon">🖼</span>
+        <span class="cover-drop-text">Arrastrá o hacé clic para agregar portada (JPG/PNG)</span>
+      </div>
+      <div class="cover-preview" id="cover-preview" style="display:none">
+        <img id="cover-img" alt="Portada">
+        <button class="cover-remove" id="cover-remove" title="Quitar portada">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="warning-box">
+    <strong>⚠ Nota sobre la IA</strong>
+    Seleccioná la IA antes de convertir. OCR de PDFs escaneados siempre usa Claude Vision. Los CBZ se convierten en modo Cómic (imágenes). PDFs escaneados pueden tener calidad variable.
+  </div>
+
+  <div class="progress-bar" id="progress-bar">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+
+  <div id="log"></div>
+
+  <div id="convert-area">
+    <button class="convert-btn convert-btn--full" id="convert-btn" disabled>
+      Seleccioná un archivo para convertir
+    </button>
+  </div>
+
+  <div id="download-area">
+    <div class="download-icon">✅</div>
+    <div class="download-title">¡Conversión completada!</div>
+    <div class="download-sub" id="download-sub">Tu EPUB está listo para el Kindle</div>
+    <div class="download-actions">
+      <button class="download-btn-preview" id="preview-btn">👁 Vista previa</button>
+      <button class="download-btn" id="download-btn">⬇ Descargar EPUB</button>
+      <button class="download-btn-kindle" id="kindle-btn" style="display:none">📤 Enviar a Kindle</button>
+    </div>
+    <div class="kindle-status" id="kindle-status"></div>
+  </div>
+
+  <footer>Kintaku · Procesado localmente · Los archivos no se suben a ningún servidor</footer>
+</div>
+
+<!-- Visor EPUB -->
+<div class="viewer-overlay" id="viewer-overlay">
+  <div class="viewer">
+    <div class="viewer-header">
+      <div class="viewer-nav-btn" id="viewer-prev">‹</div>
+      <div class="viewer-header-center">
+        <div class="viewer-chapter-title" id="viewer-chapter-title"></div>
+        <div class="viewer-count" id="viewer-count"></div>
+      </div>
+      <div class="viewer-nav-btn" id="viewer-next">›</div>
+      <button class="viewer-close" id="viewer-close">✕</button>
+    </div>
+    <div class="viewer-content" id="viewer-content"></div>
+  </div>
+</div>
+
+<!-- Modal de configuración -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">⚙ Configuración</div>
+
+    <!-- API Key Anthropic -->
+    <div class="modal-label">API Key de Anthropic <span style="font-weight:400;opacity:.6">(OCR de escaneados)</span></div>
+    <input class="modal-input" id="api-key-input" type="password" placeholder="sk-ant-api03-..." autocomplete="off">
+    <div class="modal-hint">Conseguila en <strong>console.anthropic.com</strong> → API Keys</div>
+
+    <!-- API Key Gemini -->
+    <div class="modal-label" style="margin-top:10px">API Key de Gemini <span style="font-weight:400;opacity:.6">(Con IA — texto, gratis)</span></div>
+    <input class="modal-input" id="gemini-key-input" type="password" placeholder="AIza..." autocomplete="off">
+    <div class="modal-hint">Conseguila en <strong>aistudio.google.com</strong> → Get API Key — tier gratuito</div>
+
+    <!-- Carpeta de salida -->
+    <div class="modal-divider"></div>
+    <div class="modal-label">Carpeta de salida</div>
+    <div class="modal-dir-row">
+      <span class="modal-dir-path" id="output-dir-display">📁 Documentos/Kintaku</span>
+      <button class="modal-btn-secondary modal-btn-sm" id="change-dir-btn">Cambiar</button>
+    </div>
+
+    <!-- Kindle -->
+    <div class="modal-divider"></div>
+    <div class="modal-label">Kindle</div>
+    <input class="modal-input" id="kindle-email-input" type="email" placeholder="usuario@kindle.com" autocomplete="off">
+    <div class="modal-label" style="margin-top:8px">Email remitente (Gmail u otro)</div>
+    <input class="modal-input" id="smtp-email-input" type="email" placeholder="vos@gmail.com" autocomplete="off">
+    <div class="modal-label" style="margin-top:8px">Contraseña de app</div>
+    <input class="modal-input" id="smtp-pass-input" type="password" placeholder="xxxx xxxx xxxx xxxx" autocomplete="off">
+    <div class="modal-hint">Generala en <strong>myaccount.google.com</strong> → Seguridad → Contraseñas de aplicación</div>
+
+    <div class="modal-actions">
+      <button class="modal-btn-secondary" id="modal-cancel">Cancelar</button>
+      <button class="modal-btn-primary" id="modal-save">Guardar</button>
+    </div>
+    <div class="modal-status" id="modal-status"></div>
+  </div>
+</div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
